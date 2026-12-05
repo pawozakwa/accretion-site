@@ -22,7 +22,7 @@
 })();
 
 // --- YouTube embed on play click ---
-const DEFAULT_YOUTUBE_VIDEO_ID = 'i3XFzZuGcOE';
+const DEFAULT_YOUTUBE_VIDEO_ID = '2TJsBX6XDV4';
 const TROLL_YOUTUBE_VIDEO_ID = 'dQw4w9WgXcQ';
 const pageParams = new URLSearchParams(window.location.search);
 const YOUTUBE_VIDEO_ID = pageParams.get('viral') === 'trololo'
@@ -34,14 +34,15 @@ const ytContainer = document.getElementById('ytContainer');
 
 if (poster) {
   // Load iframe immediately for true autoplay (poster shows briefly as fallback)
-  function loadVideo() {
+  function loadVideo(videoId = YOUTUBE_VIDEO_ID, title = 'ACCRETION launch trailer') {
     poster.classList.add('hidden');
     const iframe = document.createElement('iframe');
-    iframe.src = `https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}?autoplay=1&mute=1&controls=1&modestbranding=1&rel=0&playsinline=1&loop=1&playlist=${YOUTUBE_VIDEO_ID}&enablejsapi=1`;
+    iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=1&modestbranding=1&rel=0&playsinline=1&loop=1&playlist=${videoId}&enablejsapi=1`;
+    iframe.title = title;
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     iframe.allowFullscreen = true;
     iframe.setAttribute('allow', 'autoplay');
-    ytContainer.appendChild(iframe);
+    ytContainer.replaceChildren(iframe);
 
     // Fade out sound reminder 3 seconds after play
     const reminder = document.getElementById('soundReminder');
@@ -52,6 +53,17 @@ if (poster) {
 
   // Try autoplay immediately
   loadVideo();
+
+  // Keep one player: changing trailers stops the previous video.
+  document.querySelectorAll('.trailer-selector button').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      loadVideo(button.dataset.videoId, `ACCRETION ${button.textContent.toLowerCase()}`);
+      document.querySelectorAll('.trailer-selector button').forEach((item) => {
+        item.setAttribute('aria-pressed', String(item === button));
+      });
+    });
+  });
 
   // Also keep poster click as fallback (if iframe blocked, poster re-shows)
   poster.addEventListener('click', function() {
@@ -115,7 +127,7 @@ if (discordBtn) {
 // Routes through /wishlist so the final Meta Quest store URL can be swapped in one Cloudflare Pages Function.
 const wishlistBtn = document.getElementById('wishlistBtn');
 if (wishlistBtn) {
-  wishlistBtn.title = 'Wishlist ACCRETION VR on Meta Quest';
+  wishlistBtn.title = 'Buy ACCRETION VR on Meta Quest';
 }
 
 // --- Smooth appearance for CTA ---
