@@ -4,3 +4,19 @@
   Content-Type: text/html; charset=utf-8
 /terms
   Content-Type: text/html; charset=utf-8
+/play
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: default-src 'self'; connect-src https://api.accretionvr.com; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+/discord
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: default-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+/assets/player-activity.css
+  Cache-Control: public, max-age=0, must-revalidate
+/assets/player-activity.js
+  Cache-Control: public, max-age=0, must-revalidate

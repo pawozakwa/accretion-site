@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d17">
+  <meta name="description" content="Check current ACCRETION network-region activity and find multiplayer pilots on Discord.">
+  <title>Regional activity · ACCRETION VR</title>
+  <link rel="canonical" href="https://accretionvr.com/play">
+  <link rel="stylesheet" href="/assets/player-activity.css?v=2">
+  <script defer src="/assets/player-activity.js?v=2"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to regional activity</a>
+  <header class="shell masthead"><a class="brand" href="/">ACCRETION <span>VR</span></a><nav aria-label="Main"><a href="/play" aria-current="page">Regional activity</a><a href="/discord">Discord ↗</a></nav></header>
+  <main id="main" class="shell">
+    <section class="intro"><p class="eyebrow">MULTIPLAYER / META QUEST</p><h1>Find your next wingman.</h1><p>Meet other Quest pilots and arrange your next flight.</p><div class="actions"><a class="button primary" href="/discord">Find pilots on Discord ↗</a><a class="button" href="#how-to-join">How to join in-game</a></div></section>
+    <section class="board" data-population-enabled="false" aria-labelledby="board-title">
+      <div class="section-heading"><h2 id="board-title">Current regional activity</h2><button id="refresh" type="button" hidden>Refresh</button></div>
+      <p id="status" role="status" aria-live="polite">Regional activity is unavailable — public reporting is not enabled. Unknown does not mean zero.</p>
+      <p id="updated">No snapshot received.</p>
+      <p>Regions describe the observed multiplayer network connection, not a pilot's geographic location. Only current regional pilot counts are shown. Missing regions are unknown, not zero.</p>
+      <ul id="regions" class="region-grid" aria-label="Pilots by network region"><li>Regional counts unavailable.</li></ul>
+    </section>
+
+    <section id="how-to-join" class="panel join"><h2>Meet here. Fly in-game.</h2><ol><li>Find other pilots in our Discord looking-for-a-party channel.</li><li>Use the same compatible multiplayer release of ACCRETION on Meta Quest.</li><li>Open the multiplayer browser in-game, choose a public match and join. Full or closed sessions cannot accept new pilots.</li></ol><p>This website does not join a game or expose private room routes.</p><a class="button primary" href="/discord">Open the community hub ↗</a></section>
+    <noscript><p class="notice">Statistics cannot refresh without JavaScript. Open ACCRETION's multiplayer browser or use <a href="/discord">Discord</a> to arrange a flight.</p></noscript>
+  </main>
+  <footer class="shell"><a href="/">Home</a><a href="/discord">Discord</a><a href="/privacy">Privacy</a><a href="/support">Support</a><p>Public aggregates only. No player names, account login or click tracker on this page.</p></footer>
+</body>
+</html>
