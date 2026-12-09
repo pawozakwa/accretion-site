@@ -7,19 +7,19 @@
   <meta name="description" content="Join the ACCRETION VR community and find multiplayer pilots on Discord.">
   <title>Find pilots on Discord · ACCRETION VR</title>
   <link rel="canonical" href="https://accretionvr.com/discord">
-  <link rel="stylesheet" href="/assets/player-activity.css?v=2">
+  <link rel="stylesheet" href="/assets/player-activity.css?v=3">
 </head>
 <body>
   <a class="skip" href="#main">Skip to community links</a>
-  <header class="shell masthead"><a class="brand" href="/">ACCRETION <span>VR</span></a><nav aria-label="Main"><a href="/play">Regional activity</a><a href="/discord" aria-current="page">Discord ↗</a></nav></header>
+  <header class="shell masthead"><a class="brand" href="/">ACCRETION <span>VR</span></a><nav aria-label="Main"><a href="/play">Find a flight</a><a href="/discord" aria-current="page">Discord ↗</a></nav></header>
   <main id="main" class="shell">
     <section class="intro"><p class="eyebrow">THE ACCRETION COMMUNITY</p><h1>Don't fly alone.</h1><p>Arrange a multiplayer flight, meet other Quest pilots and find free multiplayer beta test announcements.</p></section>
     <section class="community-grid" aria-label="Discord access">
-      <article class="panel"><p class="eyebrow">NEW TO THE SERVER?</p><h2>Join the community.</h2><p>Accept our server invitation first. It opens the ACCRETION server's general channel; then look for looking-for-a-party.</p><a class="button primary" href="https://discord.gg/WN5d4R5wzD" rel="noopener noreferrer">Join the ACCRETION server ↗</a></article>
+      <article class="panel"><p class="eyebrow">NEW TO THE SERVER?</p><h2>Join the community.</h2><p>Accept the invitation to ACCRETION's looking-for-a-party channel and arrange your next flight.</p><a class="button primary" href="https://discord.gg/UWKXXAku5E" rel="noopener noreferrer">Join the ACCRETION server ↗</a></article>
       <article class="panel"><p class="eyebrow">ALREADY A MEMBER?</p><h2>Find a flight party.</h2><p>Go straight to the existing looking-for-a-party channel. You need to be a server member and signed in to Discord.</p><a class="button primary" href="https://discord.com/channels/1461658726388862989/1579181209966223562" rel="noopener noreferrer">Open looking-for-a-party ↗</a></article>
     </section>
-    <section class="panel join"><h2>On your headset?</h2><p>These links open Discord or your browser. You do not need Discord installed on Quest: open <strong>accretionvr.com/discord</strong> on your phone instead.</p><p>Opening a link does not confirm you joined the server. No login is embedded here, and we do not track these clicks.</p><a class="button" href="/play">Check regional activity</a></section>
+    <section class="panel join"><h2>On your headset?</h2><p>These links open Discord or your browser. You do not need Discord installed on Quest: open <strong>accretionvr.com/discord</strong> on your phone instead.</p><p>Opening a link does not confirm you joined the server. No login is embedded here, and we do not track these clicks.</p><a class="button" href="/play">Check flight activity</a></section>
   </main>
-  <footer class="shell"><a href="/">Home</a><a href="/play">Regional activity</a><a href="/privacy">Privacy</a><a href="/support">Support</a></footer>
+  <footer class="shell"><a href="/">Home</a><a href="/play">Find a flight</a><a href="/privacy">Privacy</a><a href="/support">Support</a></footer>
 </body>
 </html>

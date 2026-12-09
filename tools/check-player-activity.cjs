@@ -4,9 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require('playwright');
-const ROOT = path.resolve(__dirname, '..');
-const PUBLIC = path.join(ROOT, 'public');
-const API = 'https://api.accretionvr.com/v1/public/population';
+const PUBLIC = path.resolve(__dirname, '../public');
+const API = 'https://api.accretionvr.com/v1/public/community';
 const rules = new Map();
 let target;
 for (const line of fs.readFileSync(path.join(PUBLIC, '_headers'), 'utf8').split('\n')) {
@@ -28,175 +27,179 @@ function browserPath() {
   }
   throw new Error('No installed Chromium. Set PLAYWRIGHT_CHROMIUM_EXECUTABLE; no downloads performed.');
 }
-// Test-only override in loopback responses, never in the checked-in page.
-let enableFixture = false;
 const server = http.createServer((req, res) => {
   const route = new URL(req.url, 'http://localhost').pathname;
   const file = path.resolve(PUBLIC, '.' + (route === '/' ? '/index.html' : route));
   if (!file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404).end(); return; }
   const mime = file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html; charset=utf-8';
   res.writeHead(200, { 'Content-Type': mime, ...rules.get(route) });
-  let content = fs.readFileSync(file);
-  if (route === '/play' && enableFixture) content = content.toString().replace('data-population-enabled="false"', 'data-population-enabled="true"');
-  res.end(content);
+  res.end(fs.readFileSync(file));
 });
+// Synthetic aggregate fixtures, never sent to any external API.
+const NOW = Date.parse('2026-12-09T18:00:00Z');
+const base = {
+  schema_version: 1, as_of: new Date(NOW).toISOString(), quality: 'estimated', identity: 'installation',
+  totals: {online: 5, in_menu: 2, in_rooms: 3}, regions: [{region: 'eu', observed_installs: 3}],
+  source: 'anonymous_install_leases', coverage: 'partial', room_source: 'host_reported', room_quality: 'partial',
+  public_rooms: 3, joinable_rooms: 2, open_seats: 5,
+  by_mode: [{mode: 'wave', rooms: 1, joinable_rooms: 1, open_seats: 2, players: 2},
+    {mode: 'tdm', rooms: 1, joinable_rooms: 1, open_seats: 3, players: 1},
+    {mode: 'cargo', rooms: 1, joinable_rooms: 0, open_seats: 0, players: 4}],
+  recorder: 'fresh', measured_at: new Date(NOW).toISOString(), peak_players: 8,
+  peak_at: '2026-12-08T17:00:00.000Z', tracking_since: '2026-11-20T00:00:00.000Z',
+  record_basis: 'sampled_observed_installations', best_start_utc: null, best_end_utc: null,
+  recommendation: {status: 'insufficient_data', basis: 'observed_installation_availability', healthy_days: 13,
+    lookback_days: 28, minimum_healthy_days: 14, window_minutes: 120, hour_utc: null, availability_lower_bound: null}
+};
+const clone = v => JSON.parse(JSON.stringify(v));
+const ready = {...base, best_start_utc: '2026-12-09T19:00:00.000Z', best_end_utc: '2026-12-09T21:00:00.000Z',
+  recommendation: {...base.recommendation, status: 'ready', healthy_days: 14, hour_utc: 19, availability_lower_bound: .2,
+    observed_window_days: 14, positive_window_days: 8, observed_available_fraction: .6, mean_observed_installs: 2.5}};
 (async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
-  let browser;
-  let assertions = 0;
-  const check = (actual, expected) => { assert.equal(actual, expected); assertions++; };
-  const match = (actual, expected) => { assert.match(actual, expected); assertions++; };
+  let browser, assertions = 0;
+  const check = (a, b) => { assert.equal(a, b); assertions++; };
+  const match = (a, b) => { assert.match(a, b); assertions++; };
   try {
-    browser = await chromium.launch({ executablePath: browserPath(), headless: true, args: ['--no-sandbox'] });
-    const now = Date.parse('2026-12-07T18:00:00Z');
-    const base = { schema_version: 1, as_of: new Date(now).toISOString(), quality: 'complete', regions: [{ region: 'eu', pilots: 8 }, { region: 'usw', pilots: 1 }] };
-    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    browser = await chromium.launch({executablePath: browserPath(), headless: true, args: ['--no-sandbox']});
+    const context = await browser.newContext({viewport: {width: 1440, height: 1000}, timezoneId: 'Europe/Warsaw', locale: 'en-GB'});
     const page = await context.newPage();
-    await page.clock.install({ time: now });
+    await page.clock.install({time: NOW});
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    let payload = base;
-    let failure = false;
-    let timeout = false;
-    let requests = 0;
+    page.on('pageerror', e => errors.push(e.message));
+    let payload = base, failure = false, timeout = false, requests = 0;
     await context.route('**/*', async route => {
-      const request = route.request();
-      if (new URL(request.url()).origin === origin) return route.continue();
-      check(request.url(), API); // Exact URL: no query, segmentation or filters.
-      check(request.method(), 'GET');
-      check(request.headers().authorization, undefined);
-      check(request.headers().cookie, undefined);
+      const req = route.request();
+      if (new URL(req.url()).origin === origin) return route.continue();
+      check(req.url(), API); check(req.method(), 'GET');
+      check(req.headers().authorization, undefined); check(req.headers().cookie, undefined);
+      check(req.headers().referer, undefined);
       requests++;
       if (failure) return route.abort('failed');
       if (timeout) return;
-      return route.fulfill({ json: payload, headers: { 'Access-Control-Allow-Origin': origin } });
+      return route.fulfill({json: payload, headers: {'Access-Control-Allow-Origin': origin}});
     });
-    await page.goto(origin + '/play');
-    await page.clock.fastForward(180000);
-    check(requests, 0);
-    check(await page.locator('#refresh').isVisible(), false);
-    match(await page.locator('#status').innerText(), /not enabled/);
-    check(await page.locator('.region-card').count(), 0);
-    enableFixture = true;
-    await page.clock.setSystemTime(now);
-    await page.reload();
-    await page.waitForFunction(() => document.querySelectorAll('.region-card').length === 2);
-    check(await page.getByRole('heading', { name: 'Network region EU', exact: true }).count(), 1);
-    check(await page.locator('.region-card').first().innerText(), 'Network region EU\n\n8 pilots');
-    match(await page.locator('#updated').innerText(), /2026-12-07T18:00:00.000Z/);
-    check(await page.locator('input,select,form').count(), 0);
+    const text = id => page.locator('#' + id).innerText();
+    const idle = () => page.waitForFunction(() => !document.getElementById('refresh').disabled);
     async function refresh(data) {
       payload = data;
-      await page.getByRole('button', { name: 'Refresh', exact: true }).click();
-      await page.waitForFunction(() => !document.getElementById('refresh').disabled);
+      await page.getByRole('button', {name: 'Refresh', exact: true}).click();
+      await idle();
     }
-    async function unavailable(data) {
+    async function reject(data) {
+      await refresh(base);
       await refresh(data);
-      check(await page.locator('.region-card').count(), 0);
-      match(await page.locator('#status').innerText(), /unavailable/);
-    }
-    await refresh({ ...base, quality: 'partial', regions: [{ region: 'eu', pilots: 0 }] });
-    match(await page.locator('#status').innerText(), /Partial coverage/);
-    check(await page.locator('.region-card .number').innerText(), '0 pilots');
-    check(await page.locator('.region-card').count(), 1);
-    await unavailable({ ...base, regions: [] });
-    await unavailable({ ...base, quality: 'unavailable' });
-    await unavailable({ ...base, as_of: new Date(now - 301000).toISOString() });
-    await refresh({ ...base, as_of: new Date(now - 121000).toISOString() });
-    match(await page.locator('#status').innerText(), /Data delayed/);
-    check(await page.locator('.region-card').count(), 0);
-    // Both levels are strict allowlists; rejected payloads never become visible.
-    for (const field of ['online_multiplayer', 'public_rooms', 'by_mode', 'compatibility', 'peak_players', 'best_start_utc', 'history', 'pseudonym', 'recommendation']) {
-      await unavailable({ ...base, [field]: 'PRIVATE_SENTINEL' });
+      match(await text('status'), /Data delayed/);
       check((await page.locator('body').innerText()).includes('PRIVATE_SENTINEL'), false);
     }
-    for (const row of [null, { region: 'eu', pilots: null }, { region: 'eu', pilots: -1 }, { region: 'eu', pilots: 1.5 }, { region: 'eu', pilots: Number.MAX_SAFE_INTEGER + 1 }, { region: '<img src=x onerror=alert(1)>', pilots: 1 }, { region: 'eu', pilots: 1, identity: 'PRIVATE_SENTINEL' }]) {
-      await unavailable({ ...base, regions: [row] });
-    }
-    await unavailable({ ...base, regions: [base.regions[0], base.regions[0]] });
-    await unavailable({ ...base, schema_version: 2 });
-    await unavailable({ ...base, as_of: 'not-a-date' });
-    await unavailable({ ...base, as_of: new Date(now + 600000).toISOString() });
-    await refresh(base);
-    failure = true;
-    await unavailable(base);
-    failure = false;
-    timeout = true;
-    await page.getByRole('button', { name: 'Refresh', exact: true }).click();
-    await page.clock.fastForward(5100);
-    await page.waitForFunction(() => !document.getElementById('refresh').disabled);
-    check(await page.locator('.region-card').count(), 0);
-    timeout = false;
-    await refresh(base);
-    await page.clock.fastForward(131000);
-    await page.waitForFunction(() => document.getElementById('status').textContent.includes('Data delayed'));
-    check(await page.locator('.region-card').count(), 0);
-    await page.clock.fastForward(180000);
-    await page.waitForFunction(() => document.getElementById('status').textContent.includes('unavailable'));
-    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: true }); document.dispatchEvent(new Event('visibilitychange')); });
-    const before = requests;
-    await page.clock.fastForward(180000);
-    check(requests, before);
-    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: false }); document.dispatchEvent(new Event('visibilitychange')); });
-    await page.waitForFunction(() => !document.getElementById('refresh').disabled);
-    check(requests > before, true);
-    failure = true;
-    await page.reload();
-    await page.waitForFunction(() => !document.getElementById('refresh').disabled);
-    check(await page.locator('.region-card').count(), 0);
-    failure = false;
-    payload = { ...base, as_of: new Date(await page.evaluate(() => Date.now())).toISOString() };
+    await page.goto(origin + '/play'); await idle();
+    check(requests, 1); check(await text('online'), '5'); check(await text('menu'), '2'); check(await text('in-rooms'), '3');
+    check(await text('rooms'), '3'); check(await text('joinable'), '2'); check(await text('seats'), '5');
+    check(await page.locator('#modes li').count(), 3); match(await text('modes'), /Cargo Clash/);
+    match(await text('status'), /partial coverage/); check(await text('peak'), '8');
+    match(await text('peak-at'), /8 Dec 2026/); match(await text('tracking'), /20 Nov 2026/);
+    match(await text('best'), /Learning/); match(await text('learning'), /13 healthy days/);
+    check(await page.locator('input,select,form').count(), 0);
+    await refresh(ready); match(await text('best'), /20:00.*22:00.*Europe\/Warsaw/);
+    match(await text('learning'), /Not a forecast/);
+    const noRooms = {...base, room_quality: 'unavailable', public_rooms: null, joinable_rooms: null, open_seats: null, by_mode: []};
+    await refresh(noRooms); check(await text('online'), '5'); check(await text('rooms'), '—'); match(await text('room-note'), /unknown, not empty/);
+    const zero = {...noRooms, quality: 'unavailable', totals: {online: 0, in_menu: 0, in_rooms: 0}, regions: [], peak_players: 0,
+      peak_at: base.measured_at, tracking_since: base.measured_at};
+    await refresh(zero); check(await text('online'), '—'); check(await text('peak'), '0');
+    await refresh({...zero, peak_players: null, peak_at: null, tracking_since: null, measured_at: null, recorder: 'unavailable'});
+    check(await text('peak'), '—'); match(await text('tracking'), /first sample/);
+    await refresh({...base, joinable_rooms: 0, open_seats: 0, by_mode: base.by_mode.map(r => ({...r, joinable_rooms: 0, open_seats: 0}))});
+    check(await text('joinable'), '0'); check(await text('seats'), '0'); check(await text('rooms'), '3');
+    await refresh({...base, recorder: 'unavailable', measured_at: new Date(NOW - 180000).toISOString()});
+    check(await text('online'), '5'); match(await text('recorder'), /unavailable/);
+    await refresh({...base, as_of: new Date(NOW - 121000).toISOString(), measured_at: new Date(NOW - 121000).toISOString(), peak_at: null, peak_players: null, tracking_since: null});
+    match(await text('status'), /Data delayed/); check(await text('online'), '5');
+    await refresh({...base, as_of: new Date(NOW - 301000).toISOString(), measured_at: new Date(NOW - 301000).toISOString()});
+    check(await text('online'), '—'); match(await text('status'), /expired/); check(await text('peak'), '8');
+    for (const change of [ {quality: 'complete'}, {coverage: 'complete'}, {schema_version: 2}, {as_of: 'not-a-date'},
+      {as_of: new Date(NOW + 600000).toISOString()}, {player_name: 'PRIVATE_SENTINEL'}, {summary: {}},
+      {totals: {...base.totals, online: 99}}, {totals: {...base.totals, online: -1}},
+      {regions: [{region: 'eu', observed_installs: 2, id: 'PRIVATE_SENTINEL'}]},
+      {regions: [{region: '<img src=x>', observed_installs: 2}]}, {regions: [base.regions[0], base.regions[0]]},
+      {by_mode: [{...base.by_mode[0], name: 'PRIVATE_SENTINEL'}]}, {public_rooms: 10}, {open_seats: 0},
+      {peak_at: null}, {tracking_since: '2026-12-09T00:00:00Z'}, {recorder: 'fresh', measured_at: null},
+      {recommendation: {...base.recommendation, status: 'ready'}},
+      {recommendation: {...base.recommendation, hour_utc: 19}}, {best_start_utc: ready.best_start_utc} ]) await reject({...base, ...change});
+    await reject({...ready, recommendation: {...ready.recommendation, healthy_days: 13}});
+    await reject({...ready, best_end_utc: '2026-12-09T22:00:00Z'});
+    await refresh(ready); failure = true; await refresh(ready);
+    match(await text('status'), /Data delayed/); check(await text('online'), '5'); match(await text('best'), /Learning/);
+    failure = false; timeout = true;
+    await page.getByRole('button', {name: 'Refresh', exact: true}).click();
+    await page.clock.fastForward(5100); await idle(); match(await text('status'), /Data delayed/); timeout = false;
+    await refresh(base); await page.clock.fastForward(131000); await idle(); match(await text('status'), /Data delayed/);
+    await page.clock.fastForward(180000); await idle(); check(await text('online'), '—');
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', {configurable: true, value: true}); document.dispatchEvent(new Event('visibilitychange')); });
+    const before = requests; await page.clock.fastForward(180000); check(requests, before);
+    payload = {...base, as_of: new Date(await page.evaluate(() => Date.now())).toISOString(), recorder: 'unavailable'};
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', {configurable: true, value: false}); document.dispatchEvent(new Event('visibilitychange')); });
+    await idle(); check(requests > before, true); check(await text('online'), '5');
+    const beforeOnline = requests; await page.evaluate(() => window.dispatchEvent(new Event('online'))); await idle(); check(requests > beforeOnline, true);
+
+    // Both endpoints of the concrete UTC window use timezone rules at their own instant.
+    const dst = {...ready, as_of: '2026-10-24T18:00:00Z', measured_at: '2026-10-24T18:00:00Z',
+      peak_at: '2026-10-23T12:00:00Z', tracking_since: '2026-10-01T00:00:00Z',
+      best_start_utc: '2026-10-25T00:00:00Z', best_end_utc: '2026-10-25T02:00:00Z',
+      recommendation: {...ready.recommendation, hour_utc: 0}};
+    await page.clock.setSystemTime(Date.parse(dst.as_of)); await refresh(dst);
+    match(await text('best'), /02:00.*03:00.*Europe\/Warsaw/);
+    await page.clock.setSystemTime(NOW); payload = base;
     for (const width of [1440, 390, 320]) {
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({width, height: 900});
       for (const route of ['/play', '/discord']) {
-        const response = await page.goto(origin + route);
-        check(response.status(), 200);
-        check(response.url(), origin + route);
-        check(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://accretionvr.com' + route);
-        check(await page.locator('link[rel="canonical"]').count(), 1);
-        check(response.headers()['content-type'], 'text/html; charset=utf-8');
+        const response = await page.goto(origin + route); if (route === '/play') await idle();
+        check(response.status(), 200); check(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://accretionvr.com' + route);
         match(response.headers()['cache-control'], /must-revalidate/);
-        if (route === '/play') await page.waitForFunction(() => document.querySelectorAll('.region-card').length === 2);
         check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-        check(await page.locator('h1').count(), 1);
-        await page.keyboard.press('Tab');
-        check(await page.evaluate(() => document.activeElement.className), 'skip');
-        if (route === '/discord') {
-          check(await page.locator('a[href="https://discord.gg/WN5d4R5wzD"]').count(), 1);
-          check(await page.locator('a[href="https://discord.com/channels/1461658726388862989/1579181209966223562"]').count(), 1);
-          check(await page.locator('script').count(), 0);
+        if (route === '/play' && process.env.SITE_SCREENSHOT_DIR) {
+          fs.mkdirSync(process.env.SITE_SCREENSHOT_DIR, {recursive: true});
+          await page.screenshot({path: path.join(process.env.SITE_SCREENSHOT_DIR, `play-${width}.png`), fullPage: true});
         }
+        check(await page.locator('h1').count(), 1); await page.keyboard.press('Tab');
+        check(await page.evaluate(() => document.activeElement.className), 'skip');
+        if (route === '/discord') check(await page.locator('a[href="https://discord.gg/UWKXXAku5E"]').count(), 1);
       }
     }
     for (const asset of ['css', 'js']) {
-      const response = await fetch(origin + `/assets/player-activity.${asset}?v=2`);
-      check(response.status, 200);
-      match(response.headers.get('cache-control'), /must-revalidate/);
+      const response = await fetch(origin + `/assets/player-activity.${asset}?v=3`);
+      check(response.status, 200); match(response.headers.get('cache-control'), /must-revalidate/);
     }
-    for (const route of ['/play', '/discord']) {
-      const response = await fetch(origin + route, { headers: { 'If-None-Match': 'old-page' } });
-      check(response.status, 200);
-      match(response.headers.get('cache-control'), /must-revalidate/);
-      const html = await response.text();
-      match(html, /player-activity\.css\?v=2/);
-      check(/id="(?:online|rooms|joinable|seats|peak|best|tracking|modes|filters|compatibility)"/.test(html), false);
-    }
-    const home = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
-    match(home, /href="\/play"/);
-    match(home, /href="\/discord"/);
+    const redirects = fs.readFileSync(path.join(PUBLIC, '_redirects'), 'utf8');
+    match(redirects, /^\/discord https:\/\/discord.gg\/UWKXXAku5E 302$/m);
+    match(redirects, /^\/discord\/ https:\/\/discord.gg\/UWKXXAku5E 302$/m);
     const client = fs.readFileSync(path.join(PUBLIC, 'assets/player-activity.js'), 'utf8');
-    check(/online_multiplayer|public_rooms|by_mode|compatibility|peak_players|best_start|tracking_since|localStorage|searchParams|Authorization/.test(client), false);
-    const noJS = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
-    const fallback = await noJS.newPage();
-    await fallback.goto(origin + '/play');
-    check(await fallback.locator('noscript').isVisible(), true);
-    check(await fallback.locator('a[href="/discord"]').count() > 0, true);
-    await fallback.goto(origin + '/discord');
-    check(await fallback.getByRole('link', { name: 'Join the ACCRETION server' }).isVisible(), true);
-    await noJS.close();
+    check(/localStorage|sessionStorage|searchParams|Authorization|\/public\/rooms/.test(client), false);
+    check(await context.cookies().then(v => v.length), 0);
+    const noJS = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 844}});
+    const fallback = await noJS.newPage(); await fallback.goto(origin + '/play');
+    check(await fallback.locator('noscript').isVisible(), true); check(await fallback.locator('#online').innerText(), '—');
+    check(await fallback.locator('a[href="/wishlist"]').count(), 1); await noJS.close();
+
+    failure = true;
+    await page.goto(origin + '/play'); await idle();
+    check(await text('online'), '—'); check(await text('peak'), '—');
+    match(await text('status'), /unavailable/); match(await text('tracking'), /unavailable/);
+    failure = false; await refresh(base);
+    if (process.argv[2] === '--backend-contract') {
+      const fixtures = await require('./community-backend-fixtures.cjs')(process.argv[3], NOW);
+      await page.goto(origin + '/play'); await idle();
+      for (const {label, data} of fixtures) {
+        await refresh(data); check((await text('status')).includes('Data delayed'), false);
+        check(await text('online'), data.quality === 'estimated' ? String(data.totals.online) : '—');
+        check(await text('peak'), data.peak_players === null ? '—' : String(data.peak_players));
+        if (data.recommendation.status === 'ready') match(await text('best'), /Europe\/Warsaw/);
+        console.log('BACKEND_CONTRACT_PASS:', label);
+      }
+    }
     check(errors.length, 0);
-    console.log(`PASS: ${assertions} assertions; production gate off/no requests; strict regions-only schema; no filters; zero/unknown/partial/stale/unavailable; failure/timeout; freshness and visibility polling; canonical /play + /discord; desktop/mobile 1440/390/320; no-JS; revalidation. Synthetic API fixtures intercepted locally, not live data or production CORS evidence.`);
+    console.log(`PASS: ${assertions} assertions; exact live unfiltered community GET; strict flat aggregate privacy contract; online/menu/room/seat/mode/history/learning/ready; partial/zero/unknown/stale/expired; failure/timeout/recovery; polling and visibility; Warsaw DST; 1440/390/320 layouts; no-JS; redirect source and cache revalidation. Fixtures are local test data, not production coverage/CORS evidence.`);
     await context.close();
   } finally { if (browser) await browser.close(); await new Promise(resolve => server.close(resolve)); }
 })().catch(error => { console.error(error); server.close(); process.exitCode = 1; });

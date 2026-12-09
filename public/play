@@ -4,28 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d17">
-  <meta name="description" content="Check current ACCRETION network-region activity and find multiplayer pilots on Discord.">
-  <title>Regional activity · ACCRETION VR</title>
+  <meta name="description" content="Find ACCRETION VR pilots: live community estimates, public room availability and historical play windows.">
+  <title>Find a flight · ACCRETION VR</title>
   <link rel="canonical" href="https://accretionvr.com/play">
-  <link rel="stylesheet" href="/assets/player-activity.css?v=2">
-  <script defer src="/assets/player-activity.js?v=2"></script>
+  <link rel="stylesheet" href="/assets/player-activity.css?v=3">
+  <script defer src="/assets/player-activity.js?v=3"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to regional activity</a>
-  <header class="shell masthead"><a class="brand" href="/">ACCRETION <span>VR</span></a><nav aria-label="Main"><a href="/play" aria-current="page">Regional activity</a><a href="/discord">Discord ↗</a></nav></header>
+  <a class="skip" href="#main">Skip to flight activity</a>
+  <header class="shell masthead"><a class="brand" href="/">ACCRETION <span>VR</span></a><nav aria-label="Main"><a href="/play" aria-current="page">Find a flight</a><a href="/discord">Discord ↗</a></nav></header>
   <main id="main" class="shell">
-    <section class="intro"><p class="eyebrow">MULTIPLAYER / META QUEST</p><h1>Find your next wingman.</h1><p>Meet other Quest pilots and arrange your next flight.</p><div class="actions"><a class="button primary" href="/discord">Find pilots on Discord ↗</a><a class="button" href="#how-to-join">How to join in-game</a></div></section>
-    <section class="board" data-population-enabled="false" aria-labelledby="board-title">
-      <div class="section-heading"><h2 id="board-title">Current regional activity</h2><button id="refresh" type="button" hidden>Refresh</button></div>
-      <p id="status" role="status" aria-live="polite">Regional activity is unavailable — public reporting is not enabled. Unknown does not mean zero.</p>
+    <section class="intro"><p class="eyebrow">MULTIPLAYER / META QUEST</p><h1>Find your next wingman.</h1><p>Check the flight board, meet other Quest pilots and arrange your next flight.</p><div class="actions"><a class="button primary" href="/discord">Find pilots on Discord ↗</a><a class="button" href="/wishlist" rel="noopener noreferrer">ACCRETION on Meta Quest ↗</a><a class="button" href="#how-to-join">How to join in-game</a></div></section>
+    <section class="board" aria-labelledby="board-title">
+      <div class="section-heading"><h2 id="board-title">Community flight board</h2><button id="refresh" type="button" hidden>Refresh</button></div>
+      <p id="status" role="status" aria-live="polite">Activity unavailable until a valid public response arrives. Unknown does not mean zero.</p>
       <p id="updated">No snapshot received.</p>
-      <p>Regions describe the observed multiplayer network connection, not a pilot's geographic location. Only current regional pilot counts are shown. Missing regions are unknown, not zero.</p>
-      <ul id="regions" class="region-grid" aria-label="Pilots by network region"><li>Regional counts unavailable.</li></ul>
+      <h3>Reporting installations</h3>
+      <dl class="stats"><div><dt>Online together</dt><dd id="online">—</dd></div><div><dt>In menu / looking for a game</dt><dd id="menu">—</dd></div><div><dt>In rooms</dt><dd id="in-rooms">—</dd></div></dl>
+      <p id="presence-note">Anonymous installation estimates, not verified unique people.</p>
+      <h3>Public room availability</h3>
+      <dl class="stats"><div><dt>Public rooms</dt><dd id="rooms">—</dd></div><div><dt>Open with spare seats</dt><dd id="joinable">—</dd></div><div><dt>Spare seats</dt><dd id="seats">—</dd></div></dl>
+      <p id="room-note">No fresh host reports available. Unknown does not mean empty.</p>
+      <ul id="modes" class="mode-grid" aria-label="Host-reported rooms by mode"><li>Mode activity unavailable.</li></ul>
+      <p class="fine-print">Room occupants are host-reported, not extra installations to add to online totals. Mode counts describe rooms now, not time spent playing each mode. Join in-game: build compatibility, network latency and availability must be checked there.</p>
     </section>
-
-    <section id="how-to-join" class="panel join"><h2>Meet here. Fly in-game.</h2><ol><li>Find other pilots in our Discord looking-for-a-party channel.</li><li>Use the same compatible multiplayer release of ACCRETION on Meta Quest.</li><li>Open the multiplayer browser in-game, choose a public match and join. Full or closed sessions cannot accept new pilots.</li></ol><p>This website does not join a game or expose private room routes.</p><a class="button primary" href="/discord">Open the community hub ↗</a></section>
+    <section class="community-grid history" aria-label="Sampled history and play window">
+      <article class="panel"><p class="eyebrow">OBSERVED INSTALLATIONS</p><h2>Sampled online record</h2><p id="peak" class="number">—</p><p id="peak-at">Sampled record unavailable.</p><p id="tracking">Tracking start unavailable.</p><p id="recorder">Minute recorder unavailable.</p><p class="fine-print">Maximum persisted minute sample, not a global player record. Dates use your device's local timezone. Shorter spikes may be missed. Historical records can remain when current reporting stops.</p></article>
+      <article class="panel"><p class="eyebrow">PLAN YOUR NEXT FLIGHT</p><h2>Best historical play window</h2><p id="best" class="window">Learning — no reliable play window yet.</p><p id="learning">Waiting for sufficient real observations. No forecast or fallback hour is invented.</p><p class="fine-print">Availability reflects voluntary reporting, with partial coverage. It cannot guarantee that another pilot will be online or that your build can join.</p></article>
+    </section>
+    <section class="panel join" aria-labelledby="coverage-title"><h2 id="coverage-title">A signal, not the whole sky.</h2><p>All counts have partial coverage: only reporting installations and host-advertised public rooms are observed across regions and releases. Older builds may be missing. No global completeness is claimed.</p><p>One person on two devices may count twice; reinstalling can change an installation's identity. No names, installation IDs, account IDs or room routes are published here. This page does not collect private account history or track your clicks.</p></section>
+    <section id="how-to-join" class="panel join"><h2>Meet here. Fly in-game.</h2><ol><li>Find other pilots in our Discord looking-for-a-party channel. Community playtest announcements are shared there; availability depends on the current release.</li><li>Use the same compatible multiplayer release of ACCRETION on Meta Quest.</li><li>Open the multiplayer browser in-game, choose a public match and join. Full or closed sessions cannot accept new pilots.</li></ol><p>This website does not join a game or expose private room routes.</p><a class="button primary" href="/discord">Open looking-for-a-party ↗</a></section>
     <noscript><p class="notice">Statistics cannot refresh without JavaScript. Open ACCRETION's multiplayer browser or use <a href="/discord">Discord</a> to arrange a flight.</p></noscript>
   </main>
-  <footer class="shell"><a href="/">Home</a><a href="/discord">Discord</a><a href="/privacy">Privacy</a><a href="/support">Support</a><p>Public aggregates only. No player names, account login or click tracker on this page.</p></footer>
+  <footer class="shell"><a href="/">Home</a><a href="/discord">Discord</a><a href="/privacy">Privacy</a><a href="/support">Support</a><p>Public aggregates only. No account login or click tracker on this page.</p></footer>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Fixed destination for the in-cockpit button (also works on installed builds).
-/discord https://discord.gg/WN5d4R5wzD 302
-/discord/ https://discord.gg/WN5d4R5wzD 302
+/discord https://discord.gg/UWKXXAku5E 302
+/discord/ https://discord.gg/UWKXXAku5E 302
 # Campaign redirects are handled by Pages Functions:
 # /qr/<id>   -> /?qr=<id>
 # /link/<id> -> /?ref=<id>
