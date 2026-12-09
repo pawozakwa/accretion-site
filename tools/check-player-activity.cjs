@@ -48,6 +48,7 @@ const base = {
   recorder: 'fresh', measured_at: new Date(NOW).toISOString(), peak_players: 8,
   peak_at: '2026-12-08T17:00:00.000Z', tracking_since: '2026-11-20T00:00:00.000Z',
   record_basis: 'sampled_observed_installations', best_start_utc: null, best_end_utc: null,
+  launch_record: {ccu: 9, date: '2026-12-04', source: 'launch_dashboard', scope: 'all_regions', time_zone: null},
   recommendation: {status: 'insufficient_data', basis: 'observed_installation_availability', healthy_days: 13,
     lookback_days: 28, minimum_healthy_days: 14, window_minutes: 120, hour_utc: null, availability_lower_bound: null}
 };
@@ -101,6 +102,26 @@ const ready = {...base, best_start_utc: '2026-12-09T19:00:00.000Z', best_end_utc
     match(await text('peak-at'), /8 Dec 2026/); match(await text('tracking'), /20 Nov 2026/);
     match(await text('best'), /Learning/); match(await text('learning'), /13 healthy days/);
     check(await page.locator('input,select,form').count(), 0);
+    check(await text('launch-ccu'), '9'); match(await text('launch-date'), /All regions · 4 Dec 2026/);
+    const launchPanel = page.getByRole('article').filter({has: page.getByRole('heading', {name: 'Launch record', exact: true})});
+    match(await launchPanel.innerText(), /Concurrent players/);
+    match(await launchPanel.innerText(), /not players online now or a sampled installation count/);
+    check(await page.getByRole('heading', {name: 'Sampled online record', exact: true}).count(), 1);
+    const legacy = clone(base); delete legacy.launch_record;
+    await refresh(legacy); check(await text('launch-ccu'), '—'); check(await text('online'), '5');
+    await refresh({...base, launch_record: null}); check(await text('launch-ccu'), '—'); match(await text('launch-date'), /unavailable/);
+    await refresh({...base, launch_record: {...base.launch_record, ccu: 11}});
+    check(await text('launch-ccu'), '11'); check(await text('peak'), '8'); check(await text('online'), '5');
+    for (const timezoneId of ['America/Los_Angeles', 'Pacific/Kiritimati']) {
+      const zoned = await browser.newContext({timezoneId, locale: 'en-GB'});
+      await zoned.route(API, route => route.fulfill({json: base, headers: {'Access-Control-Allow-Origin': origin}}));
+      const zonedPage = await zoned.newPage();
+      await zonedPage.clock.install({time: NOW});
+      await zonedPage.goto(origin + '/play');
+      await zonedPage.waitForFunction(() => document.getElementById('launch-ccu').textContent === '9');
+      match(await zonedPage.locator('#launch-date').innerText(), /4 Dec 2026/);
+      await zoned.close();
+    }
     await refresh(ready); match(await text('best'), /20:00.*22:00.*Europe\/Warsaw/);
     match(await text('learning'), /Not a forecast/);
     const noRooms = {...base, room_quality: 'unavailable', public_rooms: null, joinable_rooms: null, open_seats: null, by_mode: []};
@@ -110,6 +131,8 @@ const ready = {...base, best_start_utc: '2026-12-09T19:00:00.000Z', best_end_utc
     await refresh(zero); check(await text('online'), '—'); check(await text('peak'), '0');
     await refresh({...zero, peak_players: null, peak_at: null, tracking_since: null, measured_at: null, recorder: 'unavailable'});
     check(await text('peak'), '—'); match(await text('tracking'), /first sample/);
+    check(await text('launch-ccu'), '9'); check(await text('online'), '—');
+    match(await text('launch-date'), /All regions · 4 Dec 2026/);
     await refresh({...base, joinable_rooms: 0, open_seats: 0, by_mode: base.by_mode.map(r => ({...r, joinable_rooms: 0, open_seats: 0}))});
     check(await text('joinable'), '0'); check(await text('seats'), '0'); check(await text('rooms'), '3');
     await refresh({...base, recorder: 'unavailable', measured_at: new Date(NOW - 180000).toISOString()});
@@ -127,6 +150,10 @@ const ready = {...base, best_start_utc: '2026-12-09T19:00:00.000Z', best_end_utc
       {peak_at: null}, {tracking_since: '2026-12-09T00:00:00Z'}, {recorder: 'fresh', measured_at: null},
       {recommendation: {...base.recommendation, status: 'ready'}},
       {recommendation: {...base.recommendation, hour_utc: 19}}, {best_start_utc: ready.best_start_utc} ]) await reject({...base, ...change});
+    for (const change of [{ccu: -1}, {ccu: 0}, {ccu: '9'}, {ccu: 1.5}, {date: '2026-02-30'},
+      {date: '2026-12-04T00:00:00Z'}, {source: 'live'}, {scope: 'eu'}, {time_zone: 'UTC'},
+      {player_name: 'PRIVATE_SENTINEL'}]) await reject({...base, launch_record: {...base.launch_record, ...change}});
+    await reject({...base, launch_record: {ccu: 9}});
     await reject({...ready, recommendation: {...ready.recommendation, healthy_days: 13}});
     await reject({...ready, best_end_utc: '2026-12-09T22:00:00Z'});
     await refresh(ready); failure = true; await refresh(ready);
@@ -136,6 +163,7 @@ const ready = {...base, best_start_utc: '2026-12-09T19:00:00.000Z', best_end_utc
     await page.clock.fastForward(5100); await idle(); match(await text('status'), /Data delayed/); timeout = false;
     await refresh(base); await page.clock.fastForward(131000); await idle(); match(await text('status'), /Data delayed/);
     await page.clock.fastForward(180000); await idle(); check(await text('online'), '—');
+    check(await text('launch-ccu'), '9'); match(await text('launch-date'), /4 Dec 2026/);
     await page.evaluate(() => { Object.defineProperty(document, 'hidden', {configurable: true, value: true}); document.dispatchEvent(new Event('visibilitychange')); });
     const before = requests; await page.clock.fastForward(180000); check(requests, before);
     payload = {...base, as_of: new Date(await page.evaluate(() => Date.now())).toISOString(), recorder: 'unavailable'};
@@ -168,7 +196,7 @@ const ready = {...base, best_start_utc: '2026-12-09T19:00:00.000Z', best_end_utc
       }
     }
     for (const asset of ['css', 'js']) {
-      const response = await fetch(origin + `/assets/player-activity.${asset}?v=3`);
+      const response = await fetch(origin + `/assets/player-activity.${asset}?v=${asset === 'js' ? 4 : 3}`);
       check(response.status, 200); match(response.headers.get('cache-control'), /must-revalidate/);
     }
     const redirects = fs.readFileSync(path.join(PUBLIC, '_redirects'), 'utf8');
@@ -184,7 +212,8 @@ const ready = {...base, best_start_utc: '2026-12-09T19:00:00.000Z', best_end_utc
 
     failure = true;
     await page.goto(origin + '/play'); await idle();
-    check(await text('online'), '—'); check(await text('peak'), '—');
+    check(await text('online'), '—'); check(await text('peak'), '—'); check(await text('launch-ccu'), '—');
+    match(await text('launch-date'), /unavailable/);
     match(await text('status'), /unavailable/); match(await text('tracking'), /unavailable/);
     failure = false; await refresh(base);
     if (process.argv[2] === '--backend-contract') {
@@ -194,6 +223,8 @@ const ready = {...base, best_start_utc: '2026-12-09T19:00:00.000Z', best_end_utc
         await refresh(data); check((await text('status')).includes('Data delayed'), false);
         check(await text('online'), data.quality === 'estimated' ? String(data.totals.online) : '—');
         check(await text('peak'), data.peak_players === null ? '—' : String(data.peak_players));
+        check(await text('launch-ccu'), data.launch_record ? String(data.launch_record.ccu) : '—');
+        if (data.launch_record) match(await text('launch-date'), /All regions · 4 Dec 2026/);
         if (data.recommendation.status === 'ready') match(await text('best'), /Europe\/Warsaw/);
         console.log('BACKEND_CONTRACT_PASS:', label);
       }

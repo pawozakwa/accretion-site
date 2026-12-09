@@ -16,6 +16,15 @@
       'room_source', 'room_quality', 'public_rooms', 'joinable_rooms', 'open_seats', 'by_mode', 'recorder',
       'measured_at', 'peak_players', 'peak_at', 'tracking_since', 'record_basis', 'best_start_utc', 'best_end_utc', 'recommendation'];
     const invalid = () => { throw new Error('Invalid public community aggregate'); };
+    if (Object.hasOwn(d ?? {}, 'launch_record')) {
+      keys.push('launch_record');
+      const launch = d.launch_record;
+      if (launch !== null && (!exact(launch, ['ccu', 'date', 'source', 'scope', 'time_zone']) ||
+          !count(launch.ccu) || launch.ccu === 0 || launch.source !== 'launch_dashboard' ||
+          launch.scope !== 'all_regions' || launch.time_zone !== null ||
+          typeof launch.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(launch.date) ||
+          !Number.isFinite(Date.parse(launch.date)) || new Date(launch.date).toISOString().slice(0, 10) !== launch.date)) invalid();
+    }
     if (!exact(d, keys) || d.schema_version !== 1 || !time(d.as_of) || Date.parse(d.as_of) > Date.now() + 30000 ||
         !['estimated', 'unavailable'].includes(d.quality) || d.identity !== 'installation' ||
         d.source !== 'anonymous_install_leases' || d.coverage !== 'partial' || d.room_source !== 'host_reported' ||
@@ -102,6 +111,12 @@
       item.textContent = 'Mode activity unavailable.';
       $('modes').append(item);
     }
+    const launch = snapshot?.launch_record;
+    $('launch-ccu').textContent = launch ? launch.ccu.toLocaleString() : '—';
+    // Date-only evidence has no known timezone; UTC formatting preserves the calendar date.
+    $('launch-date').textContent = launch
+      ? `All regions · ${new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(launch.date))}`
+      : 'Launch record unavailable.';
     $('peak').textContent = snapshot?.peak_players != null ? snapshot.peak_players.toLocaleString() : '—';
     $('peak-at').textContent = snapshot?.peak_at ? `Sampled on ${localDate(snapshot.peak_at)}` : snapshot ? 'No sampled record yet.' : 'Sampled record unavailable.';
     $('tracking').textContent = snapshot?.tracking_since ? `Tracking since ${localDate(snapshot.tracking_since)}` : snapshot ? 'Tracking has not recorded its first sample yet.' : 'Tracking start unavailable.';

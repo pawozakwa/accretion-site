@@ -8,7 +8,7 @@
   <title>Find a flight · ACCRETION VR</title>
   <link rel="canonical" href="https://accretionvr.com/play">
   <link rel="stylesheet" href="/assets/player-activity.css?v=3">
-  <script defer src="/assets/player-activity.js?v=3"></script>
+  <script defer src="/assets/player-activity.js?v=4"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to flight activity</a>
@@ -28,11 +28,12 @@
       <ul id="modes" class="mode-grid" aria-label="Host-reported rooms by mode"><li>Mode activity unavailable.</li></ul>
       <p class="fine-print">Room occupants are host-reported, not extra installations to add to online totals. Mode counts describe rooms now, not time spent playing each mode. Join in-game: build compatibility, network latency and availability must be checked there.</p>
     </section>
-    <section class="community-grid history" aria-label="Sampled history and play window">
+    <section class="community-grid history" aria-label="Historical records and play window">
+      <article class="panel" aria-labelledby="launch-title"><p class="eyebrow">HISTORICAL / LAUNCH DASHBOARD</p><h2 id="launch-title">Launch record</h2><p id="launch-ccu" class="number">—</p><p>Concurrent players</p><p id="launch-date">Launch record unavailable.</p><p class="fine-print">Historical launch dashboard record, not players online now or a sampled installation count. Exact time and timezone were not recorded.</p></article>
       <article class="panel"><p class="eyebrow">OBSERVED INSTALLATIONS</p><h2>Sampled online record</h2><p id="peak" class="number">—</p><p id="peak-at">Sampled record unavailable.</p><p id="tracking">Tracking start unavailable.</p><p id="recorder">Minute recorder unavailable.</p><p class="fine-print">Maximum persisted minute sample, not a global player record. Dates use your device's local timezone. Shorter spikes may be missed. Historical records can remain when current reporting stops.</p></article>
       <article class="panel"><p class="eyebrow">PLAN YOUR NEXT FLIGHT</p><h2>Best historical play window</h2><p id="best" class="window">Learning — no reliable play window yet.</p><p id="learning">Waiting for sufficient real observations. No forecast or fallback hour is invented.</p><p class="fine-print">Availability reflects voluntary reporting, with partial coverage. It cannot guarantee that another pilot will be online or that your build can join.</p></article>
     </section>
-    <section class="panel join" aria-labelledby="coverage-title"><h2 id="coverage-title">A signal, not the whole sky.</h2><p>All counts have partial coverage: only reporting installations and host-advertised public rooms are observed across regions and releases. Older builds may be missing. No global completeness is claimed.</p><p>One person on two devices may count twice; reinstalling can change an installation's identity. No names, installation IDs, account IDs or room routes are published here. This page does not collect private account history or track your clicks.</p></section>
+    <section class="panel join" aria-labelledby="coverage-title"><h2 id="coverage-title">A signal, not the whole sky.</h2><p>Live estimates have partial coverage: only reporting installations and host-advertised public rooms are observed across regions and releases. Older builds may be missing. No global completeness is claimed.</p><p>One person on two devices may count twice; reinstalling can change an installation's identity. No names, installation IDs, account IDs or room routes are published here. This page does not collect private account history or track your clicks.</p></section>
     <section id="how-to-join" class="panel join"><h2>Meet here. Fly in-game.</h2><ol><li>Find other pilots in our Discord looking-for-a-party channel. Community playtest announcements are shared there; availability depends on the current release.</li><li>Use the same compatible multiplayer release of ACCRETION on Meta Quest.</li><li>Open the multiplayer browser in-game, choose a public match and join. Full or closed sessions cannot accept new pilots.</li></ol><p>This website does not join a game or expose private room routes.</p><a class="button primary" href="/discord">Open looking-for-a-party ↗</a></section>
     <noscript><p class="notice">Statistics cannot refresh without JavaScript. Open ACCRETION's multiplayer browser or use <a href="/discord">Discord</a> to arrange a flight.</p></noscript>
   </main>
