@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" class="legal-doc">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Player feedback | ACCRETION</title>
+  <script src="/assets/feedback.js" defer></script>
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/feedback.css">
+</head>
+<body>
+  <main class="feedback-shell">
+    <a href="/" class="feedback-brand">ACCRETION</a>
+    <h1 data-i18n="title">Player feedback</h1>
+    <p data-i18n="intro">Report a bug, leave a note, or suggest an idea. No account required.</p>
+    <noscript><p>JavaScript is required to send this form. You can also contact support: <a href="mailto:paulwcarter.dev@gmail.com">paulwcarter.dev@gmail.com</a>. / Włącz JavaScript, aby wysłać formularz, lub napisz na podany adres.</p></noscript>
+    <form id="feedback-form" method="post" action="/api/feedback" autocomplete="off">
+      <fieldset id="feedback-fields" disabled>
+        <legend class="sr-only" data-i18n="title">Player feedback</legend>
+        <label for="feedback-category" data-i18n="category">Category</label>
+        <select id="feedback-category" required>
+          <option value="bug" data-i18n="bug">Bug</option>
+          <option value="note" data-i18n="note">Note</option>
+          <option value="idea" data-i18n="idea">Idea</option>
+        </select>
+        <label for="feedback-description" data-i18n="description">Description</label>
+        <textarea id="feedback-description" rows="7" required maxlength="4000" aria-describedby="description-help"></textarea>
+        <p id="description-help" class="help" data-i18n="descriptionHelp">Up to 4,000 characters. Explain what happened and how to reproduce it. Do not include passwords or private information.</p>
+        <label for="feedback-contact" data-i18n="contact">Contact (optional)</label>
+        <input id="feedback-contact" type="text" maxlength="160" aria-describedby="contact-help">
+        <p id="contact-help" class="help" data-i18n="contactHelp">Email or another way to reply, up to 160 characters. Leave blank if you do not need a reply.</p>
+        <section id="feedback-attachment" hidden aria-labelledby="attachment-title">
+          <h2 id="attachment-title" data-i18n="attachment">Game data</h2>
+          <p class="help" data-i18n="transferred">The game already transferred this preview. Send adds only the selected data to your ticket.</p>
+          <label class="check"><input type="checkbox" id="feedback-include-context" checked><span data-i18n="includeContext">Attach the game data shown below</span></label>
+          <div id="feedback-context-fields">
+            <label for="feedback-nickname" data-i18n="nickname">Nickname (editable; leave blank to remove)</label>
+            <input id="feedback-nickname" type="text" maxlength="64">
+            <dl id="feedback-context-preview"></dl>
+            <div id="feedback-diagnostics" hidden>
+              <label class="check"><input type="checkbox" id="feedback-include-diagnostics"><span data-i18n="includeDiagnostics">Also attach the diagnostic events shown below (optional)</span></label>
+              <p class="help" data-i18n="diagnosticsHelp">Only event types and time offsets, not full logs.</p>
+              <pre id="feedback-diagnostics-preview"></pre>
+            </div>
+          </div>
+        </section>
+        <p class="help" data-i18n="privacy">Your ticket contains your form and selected attachments. This form does not use cookies or browser storage.</p>
+      </fieldset>
+      <p id="feedback-context-status" role="status" aria-live="polite"></p>
+      <p id="feedback-status" role="status" aria-live="polite" tabindex="-1"></p>
+      <button id="feedback-submit" type="submit" disabled data-i18n="send">Send</button>
+    </form>
+    <footer><a href="/support" data-i18n="support">Support</a> · <a href="/privacy" data-i18n="privacyLink">Privacy policy</a></footer>
+  </main>
+</body>
+</html>

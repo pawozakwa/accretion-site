@@ -19,9 +19,6 @@
   <meta name="twitter:title" content="Support | ACCRETION">
   <meta name="twitter:description" content="Support information for ACCRETION, including bug report details, VR comfort guidance, multiplayer help, and privacy request contact.">
   <meta name="twitter:image" content="https://accretionvr.com/images/logo.webp">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
@@ -50,6 +47,7 @@
         <div class="legal-kicker">ACCRETION</div>
         <h1>Support</h1>
         <p class="legal-intro">Need help with ACCRETION?</p>
+        <p><a id="support-feedback-link" href="/feedback" class="legal-nav-back">Send player feedback — report a bug, leave a note, or suggest an idea</a>. No account required. You can review or skip optional game data before sending.</p>
         <p>Contact us at:</p>
         <p class="legal-contact"><!--email_off--><a href="mailto:paulwcarter.dev@gmail.com">paulwcarter.dev@gmail.com</a><!--/email_off--></p>
 
@@ -72,8 +70,9 @@
           <li>what you were doing when the issue occurred;</li>
           <li>whether you were playing solo or online;</li>
           <li>whether you were hosting or joining a session;</li>
-          <li>screenshots, video, or logs if available.</li>
+          <li>a description of what you expected and what actually happened.</li>
         </ul>
+        <p>Please do not send full logs or private information. The <a href="/feedback">feedback form</a> lets you review optional game data and explicitly choose whether to include a limited diagnostic event summary.</p>
 
         <h2 id="common-topics">Common topics</h2>
         <h3>The game feels intense in VR</h3>
