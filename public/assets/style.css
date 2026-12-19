@@ -209,6 +209,36 @@ a:focus-visible {
   border: none;
 }
 
+/* Manual selection keeps the launch trailer first without interrupting playback. */
+.trailer-selector {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.trailer-selector button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgba(123, 92, 255, 0.4);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text);
+  font: 500 13px var(--font-body);
+  cursor: pointer;
+}
+
+.trailer-selector button[aria-pressed="true"] {
+  border-color: var(--quest);
+  background: rgba(0, 212, 170, 0.1);
+  color: var(--quest);
+}
+
+.trailer-selector button:focus-visible {
+  outline: 2px solid var(--quest);
+  outline-offset: 3px;
+}
+
 /* ===== SOUND REMINDER ===== */
 .sound-reminder {
   position: absolute;
@@ -353,7 +383,8 @@ a:focus-visible {
   background: linear-gradient(135deg, #02f6c7, var(--quest));
   color: #04130f;
   font-size: clamp(18px, 5vw, 24px);
-  padding: 17px 48px;
+  padding: 17px clamp(14px, 4vw, 48px);
+  max-width: 100%;
   border-color: rgba(255, 255, 255, 0.16);
   text-transform: uppercase;
   box-shadow: 0 0 22px var(--quest-glow), 0 4px 18px rgba(0,0,0,0.42);
@@ -677,6 +708,14 @@ html.legal-doc body {
   .btn-discord { padding: 10px 24px; font-size: 14px; }
   .btn-wishlist { padding: 8px 16px; font-size: 12px; }
   .site-footer { flex: 0 0 100%; padding-top: 4px; justify-content: center; }
+}
+
+/* Short landscape screens need scrolling rather than clipped controls. */
+@media (orientation: landscape) and (max-height: 500px) {
+  html:has(.landing-page), body.landing-page { height: auto; overflow-y: auto; }
+  .landing-page .page-shell { height: auto; min-height: 100dvh; flex-direction: column; }
+  .landing-page .site-main { flex: 0 0 auto; flex-direction: column; width: 100%; }
+  .landing-page .video-section { width: 100%; max-width: 455px; }
 }
 
 /* Desktop */
